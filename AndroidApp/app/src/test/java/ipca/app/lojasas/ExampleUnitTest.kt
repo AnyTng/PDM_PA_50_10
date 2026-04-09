@@ -1,17 +1,29 @@
 package ipca.app.lojasas
 
 import org.junit.Test
+import ipca.app.lojasas.ui.funcionario.stock.components.generateBarcodeBitmap
+import kotlin.system.measureTimeMillis
+import org.junit.runner.RunWith
 
-import org.junit.Assert.*
-
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * See [testing documentation](http://d.android.com/tools/testing).
- */
 class ExampleUnitTest {
     @Test
-    fun addition_isCorrect() {
-        assertEquals(4, 2 + 2)
+    fun benchmark_generateBarcodeBitmap() {
+        // Warmup
+        for (i in 0 until 10) {
+            try {
+                generateBarcodeBitmap("123456789012", 400, 100)
+            } catch (e: Exception) {}
+        }
+
+        // Measure
+        val time = measureTimeMillis {
+            for (i in 0 until 100) {
+                try {
+                    generateBarcodeBitmap("123456789012", 400, 100)
+                } catch (e: Exception) {}
+            }
+        }
+        System.err.println("BENCHMARK_RESULT: Generated 100 barcodes in $time ms")
+        System.err.println("BENCHMARK_RESULT: Average time per barcode: ${time / 100.0} ms")
     }
 }

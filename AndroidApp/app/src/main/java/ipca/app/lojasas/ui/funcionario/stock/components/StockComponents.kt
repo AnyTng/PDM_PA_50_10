@@ -424,12 +424,15 @@ fun generateBarcodeBitmap(content: String, width: Int, height: Int): Bitmap? {
         val bitMatrix = writer.encode(content, BarcodeFormat.CODE_128, width, height)
         val w = bitMatrix.width
         val h = bitMatrix.height
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        for (x in 0 until w) {
-            for (y in 0 until h) {
-                bitmap.setPixel(x, y, if (bitMatrix[x, y]) AndroidBlack else AndroidWhite)
+        val pixels = IntArray(w * h)
+        var offset = 0
+        for (y in 0 until h) {
+            for (x in 0 until w) {
+                pixels[offset++] = if (bitMatrix[x, y]) AndroidBlack else AndroidWhite
             }
         }
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
         bitmap
     } catch (e: Exception) {
         e.printStackTrace()
